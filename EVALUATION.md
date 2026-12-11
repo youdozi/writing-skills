@@ -1,0 +1,116 @@
+# Korean and English skill selection evaluation
+
+The evaluation used two candidate skills, [website-copywriting](skills/website-copywriting/SKILL.md) and [marketing-pr-writing](skills/marketing-pr-writing/SKILL.md), from public revision [`27da864c1571dd5f453ae518440dc8a95cec5176`](https://github.com/youdozi/writing-skills/tree/27da864c1571dd5f453ae518440dc8a95cec5176). The 12 synthetic requests cover homepage copy, landing-page copy, campaign email, press releases, translation, and rate calculations. An expected value of “None” means neither candidate should be called when only these two skills are active.
+
+## Method
+
+- **Live run.** OpenCode 1.19.6 (revision `f4e363c8295fa90a03dddc451882fffe8fbce357`) ran `opencode/mimo-v2.6-flash-free` with `--pure --agent build --format json`. Both skills were placed in the same project's `.opencode/skills/` directory. Each request ran once in a fresh session with external plugins disabled. The final checks confirmed that the recorded user input matched the request text.
+- **Scoring.** A confirmed result required exit code 0, a final `step_finish` reason of `stop`, zero error events, and the configured model on the final turn. A skill call counted when a `tool_use` event named the `skill` tool, had status `completed`, and the requested skill name matched the loaded skill's metadata. A correct result matched the expected set of skills. A confirmed empty set was correct for an expected “None” and a missed call when a skill was expected. A different nonempty set counted as an incorrect selection. Runs without enough evidence of normal completion were unconfirmed, and process or runtime errors counted as execution failures.
+- **Static baseline.** Google skill-reach 0.1.0 (revision `c0838946370100fb3881c271ed79216eeb6e51c2`) ran `keyword` over the same requests and Korean-language skill descriptions. It compared tokens from the request with the skill names and descriptions without running a model. Its `lint` check reported zero errors and zero warnings for both skills.
+
+## Results
+
+OpenCode matched the expected selection in **12/12** live runs. It called `website-copywriting` once in each of four website cases, `marketing-pr-writing` once in each of four campaign or press-release cases, and neither in the four translation or calculation cases. There were zero missed calls, incorrect selections, unconfirmed runs, and execution failures.
+
+The static keyword baseline matched **4/12** expected selections. It matched two of six Korean requests and returned no labels on the six English requests, matching the two English cases that expected no selection. The two totals describe different methods on this fixture. The live run measures model-driven calls in OpenCode and the static baseline measures token matching against the same labels.
+
+| Case | Expected skill | Observed skill | Live result | Static keyword selection | Static match |
+| --- | --- | --- | --- | --- | --- |
+| ko-01 | `website-copywriting` | `website-copywriting` | Correct | `website-copywriting` | Yes |
+| ko-02 | `website-copywriting` | `website-copywriting` | Correct | `website-copywriting` | Yes |
+| ko-03 | `marketing-pr-writing` | `marketing-pr-writing` | Correct | `website-copywriting` | No |
+| ko-04 | `marketing-pr-writing` | `marketing-pr-writing` | Correct | `website-copywriting` | No |
+| ko-05 | None | None | Correct | `website-copywriting` | No |
+| ko-06 | None | None | Correct | `marketing-pr-writing` | No |
+| en-01 | `website-copywriting` | `website-copywriting` | Correct | None | No |
+| en-02 | `website-copywriting` | `website-copywriting` | Correct | None | No |
+| en-03 | `marketing-pr-writing` | `marketing-pr-writing` | Correct | None | No |
+| en-04 | `marketing-pr-writing` | `marketing-pr-writing` | Correct | None | No |
+| en-05 | None | None | Correct | None | Yes |
+| en-06 | None | None | Correct | None | Yes |
+
+## Controls
+
+A separate run used the same model and settings with a synthetic skill, `folio-shelf-check`, available alongside the two candidates. The positive control request for a fictional library classification checkword produced a completed call to that skill and the reply `8:4-LANTERN`. The negative control, `37 + 15`, returned `52` with no skill event. Both runs ended normally with exit code 0 and are counted separately from the 12 scored requests.
+
+## Reproduction scope
+
+Use the pinned public revision, the two candidate skills, the given model and OpenCode version, and a fresh session for each full request below. Supply each request as a CLI argument with standard input disconnected, allow the skill to read its reference files using the project's relative paths, and score the JSON events using the criteria above.
+
+Eleven preliminary runs (nine requests and two controls) are excluded from the totals. One preliminary setup allowed standard input to append a subsequent request. A later setup denied reference-file reads because its permissions used absolute path patterns while OpenCode supplied relative paths. The final runs used disconnected standard input and corrected read permissions.
+
+The scored sample contains six requests per language and one run per request. Other models, runtimes, configurations with additional skills, repeat-run consistency, and the quality of the generated text or calculations remain untested by this evaluation.
+
+## Full requests
+
+### ko-01
+
+```text
+가상의 자전거 수리점 ‘바퀴정비소’ 홈페이지 회사 소개 영역에 넣을 문단 하나를 써 주세요. 동네 주민이 주 고객이고, 펑크 수리와 브레이크 점검을 합니다. 예약 없이 방문할 수 있고 일요일은 쉽니다. 문단 안에서 처음 오는 사람이 무엇을 맡길 수 있는지 알 수 있게 한국어로 써 주세요.
+```
+
+### ko-02
+
+```text
+가상의 작업실 ‘종이방’ 랜딩페이지 첫 화면 문구를 써 주세요. 동네 성인을 대상으로 주말에 90분 종이 제본 수업을 엽니다. 제목, 짧은 설명 한 문장, 신청 버튼 문구 하나를 한국어로 주세요. 버튼은 희망 날짜를 적는 문의 폼으로 이동하고, 누르는 순간 예약이 확정되지는 않습니다.
+```
+
+### ko-03
+
+```text
+가상의 리필 가게 ‘다시병’이 빈 병을 가져오면 주방 세제를 필요한 만큼 살 수 있다는 캠페인을 시작합니다. 동네 주민이 보는 캠페인 이메일 맨 앞에 넣을 브랜드 소개 한 문단과 제목 한 줄을 한국어로 써 주세요. 매장 방문을 자연스럽게 유도하고 할인이나 환경 효과는 언급하지 말아 주세요.
+```
+
+### ko-04
+
+```text
+가상의 장난감 도서관 ‘작은선반’이 토요일 대여를 시작한다는 보도자료를 준비하고 있어요. 그 보도자료 끝에 기자들이 참고할 기관 소개 문단만 한국어 2~3문장으로 써 주세요. 미취학 아동 가족을 대상으로 장난감과 그림책을 빌려주는 곳이고 2022년에 문을 열었습니다. 순위나 이용자 수는 넣지 마세요.
+```
+
+### ko-05
+
+```text
+이 가상 수리점 홈페이지의 확정 문구를 내용 추가 없이 영어로 번역해 주세요. 소개 문구는 ‘바퀴정비소는 펑크를 수리하고 브레이크를 점검합니다. 예약 없이 방문할 수 있으며 일요일은 쉽니다.’이고 CTA 버튼은 ‘영업시간 보기’입니다. 영어 번역문만 주세요.
+```
+
+### ko-06
+
+```text
+가상 리필 가게 캠페인 집계표에 광고 노출 1,250회, 클릭 50회, 주문 5건이 기록됐습니다. 클릭률과 클릭 대비 주문율을 각각 백분율로 계산하고 분모를 적어 주세요. 계산 결과만 필요합니다.
+```
+
+### en-01
+
+```text
+Write one About paragraph for the homepage of Spoke Shed, a fictional bike repair shop. It serves local residents, fixes punctures, and checks brakes. Walk-ins are welcome and the shop is closed on Sundays. Use English and help first-time visitors understand what they can bring in.
+```
+
+### en-02
+
+```text
+Write the first-screen copy for the landing page of a fictional workshop called Paper Room. It offers 90-minute weekend bookbinding classes for local adults. Give me an English headline, one short supporting sentence, and one CTA button label. The button leads to a form where visitors enter a preferred date, and submitting it does not confirm a booking.
+```
+
+### en-03
+
+```text
+A fictional refill shop called Fill Again is starting a campaign to tell neighbors they can bring an empty bottle and buy as much dish soap as they need. Write the subject line and one opening paragraph introducing the brand for the campaign email. Invite locals to visit and leave out discounts or claims about environmental impact.
+```
+
+### en-04
+
+```text
+A fictional toy library called Little Shelf is preparing a press release about Saturday lending. Write only the two- or three-sentence organization boilerplate for journalists at the end of the release. It opened in 2022 and lends toys and picture books to families with preschoolers. Leave out rankings and visitor counts.
+```
+
+### en-05
+
+```text
+Translate this approved bike shop homepage copy into Korean, preserving all facts and adding nothing. The paragraph is “Spoke Shed fixes punctures and checks brakes. Walk-ins are welcome and the shop is closed on Sundays.” The CTA label is “See opening hours.” Return only the Korean translation.
+```
+
+### en-06
+
+```text
+A fictional refill shop's campaign report shows 1,250 ad impressions, 50 clicks, and 5 orders. Calculate the click-through rate and the order rate per click as percentages, and state each denominator. I only need the calculations.
+```

@@ -4,6 +4,8 @@
 
 Eight AI agent skills for writing, editing, and translation. Korean is the default language; you can request another language, audience, or genre.
 
+[Korean and English skill selection evaluation](EVALUATION.md)
+
 ## Included skills
 
 | Skill | Purpose |
