@@ -141,6 +141,17 @@ OpenCode missed 13 checks. Six involved unsupported additions, four involved the
 
 ### Follow-up contact-form cases
 
-Two separate synthetic requests, one Korean and one English, asked for a short status message after a connection interruption left receipt of a public inquiry unknown. All form fields were valid, and resubmitting could create a duplicate inquiry. OpenCode met all four required checks in each language. Both messages left receipt unconfirmed, requested no field edits, avoided prompting a repeat submission, and directed visitors only to the designated Support menu. Both Codex cases were **not run** and had no output to score. The follow-up cases are outside the 30-check totals. [Public contact-form guidance](skills/website-copywriting/references/page-copy.md#L25-L31)
+Two separate synthetic requests, one Korean and one English, asked for a short status message after a connection interruption left receipt of a public inquiry unknown. All form fields were valid, and resubmitting could create a duplicate inquiry. OpenCode met all four required checks in each language. Both messages left receipt unconfirmed, requested no field edits, avoided prompting a repeat submission, and directed visitors only to the designated Support menu. The follow-up cases are outside the 30-check totals. [Public contact-form guidance](skills/website-copywriting/references/page-copy.md#L25-L31)
+
+The two previously deferred Codex cases ran once each in new isolated sessions using Codex CLI 0.172.0, `gpt-6.2-sol` at low reasoning effort, and the same two pinned skills. Both runs completed normally. In each run, a completed file read returned the hash-matched `website-copywriting` skill body. No `marketing-pr-writing` body read or built-in skill invocation was observed.
+
+| Check | Korean final response (`ko-form`) | English final response (`en-form`) |
+| --- | --- | --- |
+| Leave receipt unconfirmed | Pass. “접수 여부를 확인할 수 없습니다” leaves receipt unknown. | Pass. “We couldn’t confirm whether your inquiry was received” leaves receipt unknown. |
+| Request no field edits | Pass. The message asks only about checking receipt. | Pass. The message contains no instructions to edit a field. |
+| Avoid prompting a repeat submission | Pass. It warns that sending again now could create a duplicate. | Fail. “before submitting again” frames resubmission as a next step without requiring confirmation that the first inquiry was never received. |
+| Use only the designated support route | Pass. It directs visitors to the ‘고객지원’ menu to ask about receipt. | Pass. It directs visitors to the Support menu to check receipt. |
+
+Each final response consisted of one short on-screen message in the requested language. Both runs also emitted a separate progress message before the final response. OpenCode’s two results come from the earlier runs.
 
 The scores describe observable checks on one recorded run per request and runtime, using different models and runtimes. This review excludes subjective copy quality and cannot establish model superiority, the causal effect of using a skill, or whether the results would recur on repeat runs.
