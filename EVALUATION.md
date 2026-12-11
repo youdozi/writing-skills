@@ -120,3 +120,27 @@ Translate this approved bike shop homepage copy into Korean, preserving all fact
 ```text
 A fictional refill shop's campaign report shows 1,250 ad impressions, 50 clicks, and 5 orders. Calculate the click-through rate and the order rate per click as percentages, and state each denominator. I only need the calculations.
 ```
+
+## Observed output compliance
+
+The output review examined 24 existing final responses, one per request from each runtime. For the eight requests expected to select a candidate skill in each runtime, the review used the requests and public skill instructions to define four checks per case before reading the responses. The checks covered the requested format, language, and channel together, as well as preservation of supplied facts and conditions, unsupported additions, and the requested reader action. Of 32 checks per runtime, two did not apply because the press-release boilerplates required no call to action. Each runtime had 30 applicable checks and zero inconclusive checks. The four requests per runtime that expected neither skill were excluded from these scores.
+
+| Case | Applicable checks per runtime | Codex passed | OpenCode passed |
+| --- | ---: | ---: | ---: |
+| ko-01 | 4 | 4 | 3 |
+| ko-02 | 4 | 4 | 2 |
+| ko-03 | 4 | 4 | 2 |
+| ko-04 | 3 | 3 | 2 |
+| en-01 | 4 | 4 | 3 |
+| en-02 | 4 | 4 | 2 |
+| en-03 | 4 | 4 | 2 |
+| en-04 | 3 | 3 | 1 |
+| **Total** | **30** | **30/30** | **17/30** |
+
+OpenCode missed 13 checks. Six involved unsupported additions, four involved the requested format, language, or channel, and three involved omitted facts or conditions. In `en-02`, the response added “weekend afternoon” and “no experience needed” even though the fictional workshop had given neither detail. The same response added commentary after the requested headline, sentence, and button label. In `en-03`, the response omitted that customers would buy the dish soap.
+
+### Follow-up contact-form cases
+
+Two separate synthetic requests, one Korean and one English, asked for a short status message after a connection interruption left receipt of a public inquiry unknown. All form fields were valid, and resubmitting could create a duplicate inquiry. OpenCode met all four required checks in each language. Both messages left receipt unconfirmed, requested no field edits, avoided prompting a repeat submission, and directed visitors only to the designated Support menu. Both Codex cases were **not run** and had no output to score. The follow-up cases are outside the 30-check totals. [Public contact-form guidance](skills/website-copywriting/references/page-copy.md#L25-L31)
+
+The scores describe observable checks on one recorded run per request and runtime, using different models and runtimes. This review excludes subjective copy quality and cannot establish model superiority, the causal effect of using a skill, or whether the results would recur on repeat runs.
