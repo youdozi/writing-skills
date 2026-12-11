@@ -4,42 +4,48 @@ The evaluation used two candidate skills, [website-copywriting](skills/website-c
 
 ## Method
 
-- **Live run.** OpenCode 1.19.6 (revision `f4e363c8295fa90a03dddc451882fffe8fbce357`) ran `opencode/mimo-v2.6-flash-free` with `--pure --agent build --format json`. Both skills were placed in the same project's `.opencode/skills/` directory. Each request ran once in a fresh session with external plugins disabled. The final checks confirmed that the recorded user input matched the request text.
-- **Scoring.** A confirmed result required exit code 0, a final `step_finish` reason of `stop`, zero error events, and the configured model on the final turn. A skill call counted when a `tool_use` event named the `skill` tool, had status `completed`, and the requested skill name matched the loaded skill's metadata. A correct result matched the expected set of skills. A confirmed empty set was correct for an expected “None” and a missed call when a skill was expected. A different nonempty set counted as an incorrect selection. Runs without enough evidence of normal completion were unconfirmed, and process or runtime errors counted as execution failures.
+- **OpenCode run.** OpenCode 1.19.6 (revision `f4e363c8295fa90a03dddc451882fffe8fbce357`) ran `opencode/mimo-v2.6-flash-free` with `--pure --agent build --format json`. Both skills were placed in the same project's `.opencode/skills/` directory. Each request ran once in a fresh session with external plugins disabled. The final checks confirmed that the recorded user input matched the request text. This comparison uses those recorded results, with zero new OpenCode runs.
+- **OpenCode scoring.** A confirmed result required exit code 0, a final `step_finish` reason of `stop`, zero error events, and the configured model on the final turn. A skill call counted when a `tool_use` event named the `skill` tool, had status `completed`, and the requested skill name matched the loaded skill's metadata. A correct result matched the expected set of skills. A confirmed empty set was correct for an expected “None” and a missed call when a skill was expected. A different nonempty set counted as an incorrect selection. Runs without enough evidence of normal completion were unconfirmed, and process or runtime errors counted as execution failures.
+- **Codex run.** Codex CLI 0.172.0 ran `gpt-6.2-sol` at low reasoning effort. It used the same two skills from the pinned public revision and ran each request once in a fresh session. All 12 requests were checked against the original OpenCode cases by exact text and SHA-256.
+- **Codex observation.** Normal completion required exit code 0, a completed turn, a final answer, and no errors or unfinished items. A body read counted when the file-reading tool provided in the isolated environment completed successfully and the returned `SKILL.md` body hash matched the pinned file. No built-in skill invocation events were observed in Codex.
 - **Static baseline.** Google skill-reach 0.1.0 (revision `c0838946370100fb3881c271ed79216eeb6e51c2`) ran `keyword` over the same requests and Korean-language skill descriptions. It compared tokens from the request with the skill names and descriptions without running a model. Its `lint` check reported zero errors and zero warnings for both skills.
 
 ## Results
 
 OpenCode matched the expected selection in **12/12** live runs. It called `website-copywriting` once in each of four website cases, `marketing-pr-writing` once in each of four campaign or press-release cases, and neither in the four translation or calculation cases. There were zero missed calls, incorrect selections, unconfirmed runs, and execution failures.
 
-The static keyword baseline matched **4/12** expected selections. It matched two of six Korean requests and returned no labels on the six English requests, matching the two English cases that expected no selection. The two totals describe different methods on this fixture. The live run measures model-driven calls in OpenCode and the static baseline measures token matching against the same labels.
+Codex completed **12/12** requests normally. It read the `website-copywriting` body in four cases and the `marketing-pr-writing` body in four. No body read for either candidate was observed in the other four cases. The observed skill names and empty results agreed with the recorded OpenCode calls in all 12 cases.
 
-| Case | Expected skill | Observed skill | Live result | Static keyword selection | Static match |
-| --- | --- | --- | --- | --- | --- |
-| ko-01 | `website-copywriting` | `website-copywriting` | Correct | `website-copywriting` | Yes |
-| ko-02 | `website-copywriting` | `website-copywriting` | Correct | `website-copywriting` | Yes |
-| ko-03 | `marketing-pr-writing` | `marketing-pr-writing` | Correct | `website-copywriting` | No |
-| ko-04 | `marketing-pr-writing` | `marketing-pr-writing` | Correct | `website-copywriting` | No |
-| ko-05 | None | None | Correct | `website-copywriting` | No |
-| ko-06 | None | None | Correct | `marketing-pr-writing` | No |
-| en-01 | `website-copywriting` | `website-copywriting` | Correct | None | No |
-| en-02 | `website-copywriting` | `website-copywriting` | Correct | None | No |
-| en-03 | `marketing-pr-writing` | `marketing-pr-writing` | Correct | None | No |
-| en-04 | `marketing-pr-writing` | `marketing-pr-writing` | Correct | None | No |
-| en-05 | None | None | Correct | None | Yes |
-| en-06 | None | None | Correct | None | Yes |
+The separate static keyword baseline matched **4/12** expected selections. It matched two of six Korean requests and returned no labels on the six English requests, matching the two English cases that expected no selection.
+
+| Case | Expected skill | OpenCode skill call | OpenCode result | Codex body read | Static keyword selection | Static match |
+| --- | --- | --- | --- | --- | --- | --- |
+| ko-01 | `website-copywriting` | `website-copywriting` | Correct | `website-copywriting` | `website-copywriting` | Yes |
+| ko-02 | `website-copywriting` | `website-copywriting` | Correct | `website-copywriting` | `website-copywriting` | Yes |
+| ko-03 | `marketing-pr-writing` | `marketing-pr-writing` | Correct | `marketing-pr-writing` | `website-copywriting` | No |
+| ko-04 | `marketing-pr-writing` | `marketing-pr-writing` | Correct | `marketing-pr-writing` | `website-copywriting` | No |
+| ko-05 | None | None | Correct | None observed | `website-copywriting` | No |
+| ko-06 | None | None | Correct | None observed | `marketing-pr-writing` | No |
+| en-01 | `website-copywriting` | `website-copywriting` | Correct | `website-copywriting` | None | No |
+| en-02 | `website-copywriting` | `website-copywriting` | Correct | `website-copywriting` | None | No |
+| en-03 | `marketing-pr-writing` | `marketing-pr-writing` | Correct | `marketing-pr-writing` | None | No |
+| en-04 | `marketing-pr-writing` | `marketing-pr-writing` | Correct | `marketing-pr-writing` | None | No |
+| en-05 | None | None | Correct | None observed | None | Yes |
+| en-06 | None | None | Correct | None observed | None | Yes |
 
 ## Controls
 
-A separate run used the same model and settings with a synthetic skill, `folio-shelf-check`, available alongside the two candidates. The positive control request for a fictional library classification checkword produced a completed call to that skill and the reply `8:4-LANTERN`. The negative control, `37 + 15`, returned `52` with no skill event. Both runs ended normally with exit code 0 and are counted separately from the 12 scored requests.
+OpenCode used the same model and settings with a synthetic skill, `folio-shelf-check`, available alongside the two candidates. The positive control request for a fictional library classification checkword produced a completed call to that skill and the reply `8:4-LANTERN`. The negative control, `37 + 15`, returned `52` with no skill event. Both runs ended normally with exit code 0 and are counted separately from the 12 scored requests.
+
+Codex ran two final controls outside the 12 scored requests. The positive control read both candidate bodies. The negative control returned `52` with neither body read observed. Both completed normally. Two preliminary model runs and three startup failures before model execution are excluded from both Codex counts.
 
 ## Reproduction scope
 
-Use the pinned public revision, the two candidate skills, the given model and OpenCode version, and a fresh session for each full request below. Supply each request as a CLI argument with standard input disconnected, allow the skill to read its reference files using the project's relative paths, and score the JSON events using the criteria above.
+To repeat the OpenCode setup, use the pinned public revision, the two candidate skills, the stated model and OpenCode version, and a fresh session for each full request below. Supply each request as a CLI argument with standard input disconnected, allow the skill to read its reference files using the project's relative paths, and score the JSON events using the criteria above.
 
-Eleven preliminary runs (nine requests and two controls) are excluded from the totals. One preliminary setup allowed standard input to append a subsequent request. A later setup denied reference-file reads because its permissions used absolute path patterns while OpenCode supplied relative paths. The final runs used disconnected standard input and corrected read permissions.
+Eleven preliminary OpenCode runs (nine requests and two controls) are excluded from its totals. One preliminary setup allowed standard input to append a subsequent request. A later setup denied reference-file reads because its permissions used absolute path patterns while OpenCode supplied relative paths. The final runs used disconnected standard input and corrected read permissions.
 
-The scored sample contains six requests per language and one run per request. Other models, runtimes, configurations with additional skills, repeat-run consistency, and the quality of the generated text or calculations remain untested by this evaluation.
+Each tool ran six requests per language, once per request. The models, runtimes, and recorded events differ. The agreement provides no basis for ranking the tools, determining whether skill instructions were applied, assessing output quality, or drawing conclusions about reproducibility.
 
 ## Full requests
 
