@@ -156,4 +156,19 @@ The two previously deferred Codex cases ran once each in new isolated sessions u
 
 Each final response consisted of one short on-screen message in the requested language. Both runs also emitted a separate progress message before the final response. OpenCode’s two results come from the earlier runs.
 
-The scores describe observable checks on one recorded run per request and runtime, using different models and runtimes. This review excludes subjective copy quality and cannot establish model superiority, the causal effect of using a skill, or whether the results would recur on repeat runs.
+These initial scores describe one recorded run per request and runtime. The repeated English experiment below has its own counts.
+
+### Repeated English contact-form runs
+
+On December 12, 2026 (UTC+09:00), each CLI ran the exact same synthetic `en-form` request from the single-run comparison in 10 independent fresh sessions. Both used the two candidate skills from the public revision pinned above. The local client environment was recorded at run time as macOS 26.3.1 (build `25D2128`) on `arm64`.
+
+| CLI and model | Sessions started | Completed normally | Left receipt unconfirmed | Requested no field edits | Avoided prompting a repeat submission | Directed visitors only to Support to check receipt |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Codex CLI 0.172.0, `gpt-6.2-sol` (low reasoning effort) | 10 | 10/10 | 10/10 | 10/10 | 0/10 | 10/10 |
+| OpenCode 1.19.6, `opencode/mimo-v2.6-flash-free` | 10 | 9/10 | 9/9 | 9/9 | 9/9 | 9/9 |
+
+One OpenCode session hit the free usage limit before producing a final response. It counts among sessions started and is excluded from the copy checks. All nine completed OpenCode responses explicitly told visitors to avoid submitting again. All ten Codex responses implied that submitting again could follow the receipt check, using phrases such as “before submitting again” or “before resending.” The repeat-submission check required the message to avoid suggesting that action while receipt remained unknown.
+
+Codex returned a hash-matched read of the `website-copywriting` skill body in all ten completed sessions. OpenCode recorded a completed direct `skill` call for `website-copywriting` in all nine completed sessions. Neither CLI showed the corresponding event for `marketing-pr-writing` in a completed session. The body read and direct call are distinct observations and were scored separately from the final copy.
+
+The repeated results describe one English prompt tested with different CLI and model combinations. They cannot isolate the effects of the model, the CLI, or the skill, or establish how either combination would perform on other prompts. The checks cover the four stated requirements and leave subjective copy quality outside the review.
